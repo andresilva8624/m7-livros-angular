@@ -18,6 +18,7 @@ export class LivrosService {
     ? environment.apiUrl.replace(/\/$/, '')
     : `${this.baseUrl}/api/livros`;
   private readonly storageKey = 'livros-angular';
+  private readonly deletedIdsKey = 'livros-angular-excluidos';
 
   private readonly livrosExemplo: Livro[] = [
     {
@@ -83,12 +84,41 @@ export class LivrosService {
     window.localStorage.setItem(this.storageKey, JSON.stringify(livros));
   }
 
+  private carregarIdsExcluidos(): Set<number | string> {
+    if (!this.storageDisponivel) {
+      return new Set<number | string>();
+    }
+
+    try {
+      const valorSalvo = window.localStorage.getItem(this.deletedIdsKey);
+      if (!valorSalvo) {
+        return new Set<number | string>();
+      }
+
+      const ids = JSON.parse(valorSalvo) as Array<number | string>;
+      return new Set(Array.isArray(ids) ? ids : []);
+    } catch {
+      return new Set<number | string>();
+    }
+  }
+
+  private persistirIdsExcluidos(ids: Set<number | string>): void {
+    if (!this.storageDisponivel) {
+      return;
+    }
+
+    window.localStorage.setItem(this.deletedIdsKey, JSON.stringify([...ids]));
+  }
+
   async listar(): Promise<Livro[]> {
     try {
       const livros = await firstValueFrom(this.http.get<Livro[]>(this.apiUrl));
       if (Array.isArray(livros)) {
-        // Normaliza _id do MongoDB para id se necessário
-        const livrosFormatados = livros.map((l) => ({ ...l, id: l.id ?? (l as any)._id }));
+        const idsExcluidos = this.carregarIdsExcluidos();
+        const livrosFormatados = livros
+          .map((l) => ({ ...l, id: l.id ?? (l as any)._id }))
+          .filter((livro) => !idsExcluidos.has(livro.id));
+
         this.livrosEmMemoria = livrosFormatados;
         this.persistirLocal(livrosFormatados);
         return livrosFormatados;
@@ -97,6 +127,9 @@ export class LivrosService {
       console.warn('Falha ao buscar livros da API MongoDB. Usando fallback local:', erro);
     }
 
+    const idsExcluidos = this.carregarIdsExcluidos();
+    this.livrosEmMemoria = this.livrosEmMemoria.filter((livro) => !idsExcluidos.has(livro.id));
+    this.persistirLocal(this.livrosEmMemoria);
     return this.livrosEmMemoria;
   }
 
@@ -140,13 +173,17 @@ export class LivrosService {
   }
 
   async remover(id: number | string): Promise<void> {
+    const idsExcluidos = this.carregarIdsExcluidos();
+    idsExcluidos.add(id);
+    this.persistirIdsExcluidos(idsExcluidos);
+
     this.livrosEmMemoria = this.livrosEmMemoria.filter((livro) => livro.id !== id);
     this.persistirLocal(this.livrosEmMemoria);
 
     try {
       await firstValueFrom(this.http.delete<void>(`${this.apiUrl}/${id}`));
     } catch {
-      // Estado local continuará salvo
+      // Mantém a remoção local mesmo quando a API está antiga ou indisponível.
     }
   }
 
