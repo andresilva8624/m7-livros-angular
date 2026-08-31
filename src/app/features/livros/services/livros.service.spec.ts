@@ -1,6 +1,7 @@
 import '@angular/compiler';
 import { HttpClient } from '@angular/common/http';
 import { createEnvironmentInjector, runInInjectionContext } from '@angular/core';
+import { of } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { LivrosService } from './livros.service';
 
@@ -21,14 +22,36 @@ describe('LivrosService', () => {
       delete: vi.fn(),
     };
 
-    const injector = createEnvironmentInjector([{ provide: HttpClient, useValue: httpMock }]);
+    const injector = createEnvironmentInjector(
+      [{ provide: HttpClient, useValue: httpMock }],
+      null as any,
+    );
 
     service = runInInjectionContext(injector, () => new LivrosService());
   });
 
   it('deve listar os livros', async () => {
-    httpMock.get.mockResolvedValue([
-      {
+    httpMock.get.mockReturnValue(
+      of([
+        {
+          id: 1,
+          titulo: 'Dracula',
+          autor: 'Bram Stoker',
+          categoria: 'Terror',
+          ano: 1897,
+          status: 'aberto',
+          descricao: 'Teste',
+        },
+      ]),
+    );
+
+    const livros = await service.listar();
+    expect(livros).toHaveLength(1);
+  });
+
+  it('deve buscar um livro por id', async () => {
+    httpMock.get.mockReturnValue(
+      of({
         id: 1,
         titulo: 'Dracula',
         autor: 'Bram Stoker',
@@ -36,23 +59,8 @@ describe('LivrosService', () => {
         ano: 1897,
         status: 'aberto',
         descricao: 'Teste',
-      },
-    ]);
-
-    const livros = await service.listar();
-    expect(livros).toHaveLength(1);
-  });
-
-  it('deve buscar um livro por id', async () => {
-    httpMock.get.mockResolvedValue({
-      id: 1,
-      titulo: 'Dracula',
-      autor: 'Bram Stoker',
-      categoria: 'Terror',
-      ano: 1897,
-      status: 'aberto',
-      descricao: 'Teste',
-    });
+      }),
+    );
 
     const livro = await service.buscarPorId(1);
     expect(livro?.titulo).toBe('Dracula');
@@ -69,7 +77,7 @@ describe('LivrosService', () => {
       ano: 2024,
     } as const;
 
-    httpMock.post.mockResolvedValue(novoLivro);
+    httpMock.post.mockReturnValue(of(novoLivro));
 
     const livroSalvo = await service.adicionar({ ...novoLivro });
     expect(livroSalvo.id).toBe(4);
@@ -77,22 +85,24 @@ describe('LivrosService', () => {
   });
 
   it('deve alterar o status de um livro', async () => {
-    httpMock.patch.mockResolvedValue({
-      id: 1,
-      titulo: 'Dracula',
-      autor: 'Bram Stoker',
-      categoria: 'Terror',
-      ano: 1897,
-      status: 'concluido',
-      descricao: 'Teste',
-    });
+    httpMock.patch.mockReturnValue(
+      of({
+        id: 1,
+        titulo: 'Dracula',
+        autor: 'Bram Stoker',
+        categoria: 'Terror',
+        ano: 1897,
+        status: 'concluido',
+        descricao: 'Teste',
+      }),
+    );
 
     const livroAtualizado = await service.atualizarStatus(1, 'concluido');
     expect(livroAtualizado?.status).toBe('concluido');
   });
 
   it('deve excluir um livro', async () => {
-    httpMock.delete.mockResolvedValue(undefined);
+    httpMock.delete.mockReturnValue(of(undefined));
     service['livrosEmMemoria'] = [
       {
         id: 1,
