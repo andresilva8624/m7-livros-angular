@@ -9,10 +9,14 @@ import { Livro, StatusLivro } from '../models/livro';
 })
 export class LivrosService {
   private readonly http = inject(HttpClient);
-  
+
   // Usa o environment para alternar entre Local e Render automaticamente
-  private readonly baseUrl = environment.apiUrl ? environment.apiUrl.replace(/\/$/, '') : 'http://localhost:3000';
-  private readonly apiUrl = `${this.baseUrl}/api/livros`;
+  private readonly baseUrl = environment.apiUrl
+    ? environment.apiUrl.replace(/\/api\/livros$/, '').replace(/\/$/, '')
+    : 'http://localhost:3000';
+  private readonly apiUrl = environment.apiUrl?.includes('/api/livros')
+    ? environment.apiUrl.replace(/\/$/, '')
+    : `${this.baseUrl}/api/livros`;
   private readonly storageKey = 'livros-angular';
 
   private readonly livrosExemplo: Livro[] = [
@@ -41,7 +45,8 @@ export class LivrosService {
       categoria: 'Suspense',
       ano: 1977,
       status: 'concluido',
-      descricao: 'Um thriller intenso sobre isolamento, violência e o terror que habita um hotel abandonado.',
+      descricao:
+        'Um thriller intenso sobre isolamento, violência e o terror que habita um hotel abandonado.',
     },
   ];
 
@@ -83,7 +88,7 @@ export class LivrosService {
       const livros = await firstValueFrom(this.http.get<Livro[]>(this.apiUrl));
       if (Array.isArray(livros)) {
         // Normaliza _id do MongoDB para id se necessário
-        const livrosFormatados = livros.map(l => ({ ...l, id: l.id ?? (l as any)._id }));
+        const livrosFormatados = livros.map((l) => ({ ...l, id: l.id ?? (l as any)._id }));
         this.livrosEmMemoria = livrosFormatados;
         this.persistirLocal(livrosFormatados);
         return livrosFormatados;
@@ -102,7 +107,7 @@ export class LivrosService {
     try {
       const livroSalvo = await firstValueFrom(this.http.post<Livro>(this.apiUrl, payload));
       const livroFinal = { ...livroSalvo, id: livroSalvo.id ?? (livroSalvo as any)._id };
-      
+
       this.livrosEmMemoria = [
         livroFinal,
         ...this.livrosEmMemoria.filter((item) => item.id !== livroFinal.id),
