@@ -7,7 +7,7 @@
   },
   "newProjectRoot": "projects",
   "projects": {
-    "m7-chamados-angular": {
+    "m7-livros-angular": {
       "projectType": "application",
       "schematics": {
         "@schematics/angular:class": {
@@ -88,10 +88,10 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "m7-chamados-angular:build:production"
+              "buildTarget": "m7-livros-angular:build:production"
             },
             "development": {
-              "buildTarget": "m7-chamados-angular:build:development"
+              "buildTarget": "m7-livros-angular:build:development"
             }
           },
           "defaultConfiguration": "development"
