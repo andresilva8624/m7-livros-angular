@@ -1,6 +1,7 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
+import { environment } from '../../../../environments/environment';
 import { Livro, StatusLivro } from '../models/livro';
 
 @Injectable({
@@ -8,7 +9,10 @@ import { Livro, StatusLivro } from '../models/livro';
 })
 export class LivrosService {
   private readonly http = inject(HttpClient);
-  private readonly apiUrl = 'http://localhost:3000/api/livros';
+  
+  // Usa o environment para alternar entre Local e Render automaticamente
+  private readonly baseUrl = environment.apiUrl ? environment.apiUrl.replace(/\/$/, '') : 'http://localhost:3000';
+  private readonly apiUrl = `${this.baseUrl}/api/livros`;
   private readonly storageKey = 'livros-angular';
 
   private readonly livrosExemplo: Livro[] = [
@@ -37,8 +41,7 @@ export class LivrosService {
       categoria: 'Suspense',
       ano: 1977,
       status: 'concluido',
-      descricao:
-        'Um thriller intenso sobre isolamento, violência e o terror que habita um hotel abandonado.',
+      descricao: 'Um thriller intenso sobre isolamento, violência e o terror que habita um hotel abandonado.',
     },
   ];
 
@@ -79,29 +82,36 @@ export class LivrosService {
     try {
       const livros = await firstValueFrom(this.http.get<Livro[]>(this.apiUrl));
       if (Array.isArray(livros)) {
-        this.livrosEmMemoria = livros;
-        this.persistirLocal(livros);
-        return livros;
+        // Normaliza _id do MongoDB para id se necessário
+        const livrosFormatados = livros.map(l => ({ ...l, id: l.id ?? (l as any)._id }));
+        this.livrosEmMemoria = livrosFormatados;
+        this.persistirLocal(livrosFormatados);
+        return livrosFormatados;
       }
-    } catch {
-      // fallback para armazenamento local
+    } catch (erro) {
+      console.warn('Falha ao buscar livros da API MongoDB. Usando fallback local:', erro);
     }
 
     return this.livrosEmMemoria;
   }
 
   async adicionar(livro: Livro): Promise<Livro> {
-    const livroLocal = { ...livro, id: livro.id ?? Date.now() };
+    // Remove o id temporário para o MongoDB gerar o próprio _id
+    const { id, ...payload } = livro;
 
     try {
-      const livroSalvo = await firstValueFrom(this.http.post<Livro>(this.apiUrl, livroLocal));
+      const livroSalvo = await firstValueFrom(this.http.post<Livro>(this.apiUrl, payload));
+      const livroFinal = { ...livroSalvo, id: livroSalvo.id ?? (livroSalvo as any)._id };
+      
       this.livrosEmMemoria = [
-        livroSalvo,
-        ...this.livrosEmMemoria.filter((item) => item.id !== livroSalvo.id),
+        livroFinal,
+        ...this.livrosEmMemoria.filter((item) => item.id !== livroFinal.id),
       ];
       this.persistirLocal(this.livrosEmMemoria);
-      return livroSalvo;
-    } catch {
+      return livroFinal;
+    } catch (erro) {
+      console.warn('Falha ao salvar no MongoDB. Salvando localmente:', erro);
+      const livroLocal = { ...livro, id: livro.id ?? Date.now() };
       this.livrosEmMemoria = [
         livroLocal,
         ...this.livrosEmMemoria.filter((item) => item.id !== livroLocal.id),
@@ -111,11 +121,10 @@ export class LivrosService {
     }
   }
 
-  async atualizarStatus(id: number, status: StatusLivro): Promise<Livro | undefined> {
-    const livroAtualizado = this.livrosEmMemoria.map((livro) =>
+  async atualizarStatus(id: number | string, status: StatusLivro): Promise<Livro | undefined> {
+    this.livrosEmMemoria = this.livrosEmMemoria.map((livro) =>
       livro.id === id ? { ...livro, status } : livro,
     );
-    this.livrosEmMemoria = livroAtualizado;
     this.persistirLocal(this.livrosEmMemoria);
 
     try {
@@ -125,26 +134,26 @@ export class LivrosService {
     }
   }
 
-  async remover(id: number): Promise<void> {
+  async remover(id: number | string): Promise<void> {
     this.livrosEmMemoria = this.livrosEmMemoria.filter((livro) => livro.id !== id);
     this.persistirLocal(this.livrosEmMemoria);
 
     try {
       await firstValueFrom(this.http.delete<void>(`${this.apiUrl}/${id}`));
     } catch {
-      // quando a API não estiver disponível, o estado local continuará salvo
+      // Estado local continuará salvo
     }
   }
 
-  async buscarPorId(id: number): Promise<Livro | undefined> {
-    const livroLocal = this.livrosEmMemoria.find((livro) => livro.id === id);
-    if (livroLocal) {
-      return livroLocal;
-    }
-
+  async buscarPorId(id: number | string): Promise<Livro | undefined> {
     try {
-      return await firstValueFrom(this.http.get<Livro>(`${this.apiUrl}/${id}`));
+      const livro = await firstValueFrom(this.http.get<Livro>(`${this.apiUrl}/${id}`));
+      return { ...livro, id: livro.id ?? (livro as any)._id };
     } catch (erro) {
+      const livroLocal = this.livrosEmMemoria.find((livro) => livro.id === id);
+      if (livroLocal) {
+        return livroLocal;
+      }
       if (erro instanceof HttpErrorResponse && erro.status === 404) {
         return undefined;
       }
