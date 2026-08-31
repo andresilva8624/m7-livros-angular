@@ -1,8 +1,8 @@
 import { Routes } from '@angular/router';
-import { ChamadosPage } from './features/chamados/pages/chamados-page/chamados-page';
-import { ChamadoDetalhePage } from './features/chamados/pages/chamado-detalhe-page/chamado-detalhe-page';
+import { LivrosPage } from './features/livros/pages/livros-page/livros-page';
+import { LivroDetalhePage } from './features/livros/pages/livro-detalhe-page/livro-detalhe-page';
 export const routes: Routes = [
-  { path: '', redirectTo: 'chamados', pathMatch: 'full' },
-  { path: 'chamados', component: ChamadosPage },
-  { path: 'chamados/:id', component: ChamadoDetalhePage },
+  { path: '', redirectTo: 'livros', pathMatch: 'full' },
+  { path: 'livros', component: LivrosPage },
+  { path: 'livros/:id', component: LivroDetalhePage },
 ];

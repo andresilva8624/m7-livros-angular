@@ -1,0 +1,15 @@
+@if (carregando()) {
+  <p>Carregando livros...</p>
+} @else if (erro()) {
+  <p class="erro">{{ erro() }}</p>
+} @else if (livros().length === 0) {
+  <p>Nenhum livro encontrado.</p>
+} @else {
+  @for (livro of livros(); track livro.id) {
+    <app-livro-card
+      [livro]="livro"
+      (statusChange)="statusChange.emit($event)"
+      (remover)="remover.emit($event)"
+    />
+  }
+}

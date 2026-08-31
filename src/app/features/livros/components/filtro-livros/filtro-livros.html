@@ -1,0 +1,22 @@
+<section class="filtros">
+  <input
+    type="search"
+    placeholder="Pesquisar por título, autor ou categoria"
+    [value]="pesquisa()"
+    (input)="alterarPesquisa($event)"
+  />
+
+  <select [value]="categoria()" (change)="alterarCategoria($event)">
+    <option value="todas">Todas as categorias</option>
+    @for (categoria of categorias(); track categoria) {
+      <option [value]="categoria">{{ categoria }}</option>
+    }
+  </select>
+
+  <select [value]="status()" (change)="alterarStatus($event)">
+    <option value="todos">Todos os status</option>
+    <option value="aberto">Aberto</option>
+    <option value="em_andamento">Em andamento</option>
+    <option value="concluido">Concluído</option>
+  </select>
+</section>

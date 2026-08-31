@@ -1,0 +1,35 @@
+<form class="formulario" (ngSubmit)="salvarLivro()">
+  <label>
+    Título
+    <input [(ngModel)]="novoLivro.titulo" name="titulo" required />
+  </label>
+  <label>
+    Autor
+    <input [(ngModel)]="novoLivro.autor" name="autor" required />
+  </label>
+  <label>
+    Descrição
+    <textarea [(ngModel)]="novoLivro.descricao" name="descricao" required></textarea>
+  </label>
+  <label>
+    Categoria
+    <input [(ngModel)]="novoLivro.categoria" name="categoria" />
+  </label>
+  <label>
+    Ano
+    <input [(ngModel)]="novoLivro.ano" name="ano" type="number" />
+  </label>
+  <label>
+    Status
+    <select [(ngModel)]="novoLivro.status" name="status" required>
+      <option value="aberto">Aberto</option>
+      <option value="em_andamento">Em andamento</option>
+      <option value="concluido">Concluído</option>
+    </select>
+  </label>
+
+  <div class="botoes">
+    <button type="button" class="botao-secundario" (click)="cancelar.emit()">Cancelar</button>
+    <button type="submit">Salvar livro</button>
+  </div>
+</form>

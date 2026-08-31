@@ -1,0 +1,40 @@
+<main class="container">
+  <header class="cabecalho">
+    <h1>Sistema Web de Cadastro de Livros</h1>
+
+    <div class="cabecalho-acoes">
+      <button type="button" class="botao-tema" (click)="alternarTema()" aria-label="Alternar tema">
+        {{ temaEscuro() ? '🌙' : '☀️' }}
+      </button>
+
+      <button type="button" (click)="alternarFormulario()">
+        {{ exibirFormulario() ? 'Fechar formulário' : 'Adicionar livro' }}
+      </button>
+    </div>
+  </header>
+
+  @if (exibirFormulario()) {
+    <app-formulario-livro
+      [livro]="novoLivro"
+      (salvar)="salvarLivro($event)"
+      (cancelar)="alternarFormulario()"
+    />
+  }
+
+  <app-filtro-livros
+    [pesquisa]="pesquisa()"
+    [status]="filtroStatus()"
+    [categoria]="filtroCategoria()"
+    [categorias]="categoriasDisponiveis()"
+    (pesquisaChange)="atualizarPesquisa($event)"
+    (statusChange)="atualizarStatus($event)"
+    (categoriaChange)="atualizarCategoria($event)"
+  />
+  <app-lista-livros
+    [livros]="livrosFiltrados()"
+    [carregando]="carregando()"
+    [erro]="erro()"
+    (statusChange)="alterarStatusLivro($event.id, $event.status)"
+    (remover)="excluirLivro($event)"
+  />
+</main>

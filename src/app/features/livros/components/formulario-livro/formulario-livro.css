@@ -1,0 +1,80 @@
+.formulario {
+  display: grid;
+  gap: 1rem;
+  margin: 1.5rem 0;
+  padding: 1.5rem;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: linear-gradient(180deg, #ffffff 0%, #f3f7ff 100%);
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.06);
+}
+
+.formulario label {
+  display: grid;
+  gap: 0.55rem;
+  font-weight: 700;
+  color: #24354f;
+}
+
+.formulario input,
+.formulario textarea,
+.formulario select {
+  width: 100%;
+  padding: 0.8rem 0.9rem;
+  border: 1px solid #c8d5eb;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #111827;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.formulario input:focus,
+.formulario textarea:focus,
+.formulario select:focus {
+  outline: none;
+  border-color: rgba(79, 70, 229, 0.8);
+  box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.12);
+}
+
+.formulario textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
+.botoes {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+.botoes button {
+  padding: 0.8rem 1.2rem;
+  border: 0;
+  border-radius: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.botoes button:hover {
+  transform: translateY(-1px);
+  opacity: 0.96;
+}
+
+.botao-secundario {
+  background: #e2e8f0;
+  color: #1f2937;
+  box-shadow: 0 8px 16px rgba(148, 163, 184, 0.15);
+}
+
+.botoes button:not(.botao-secundario) {
+  background: linear-gradient(135deg, var(--secondary) 0%, var(--secondary-dark) 100%);
+  color: #fff;
+  box-shadow: 0 10px 18px rgba(16, 185, 129, 0.2);
+}

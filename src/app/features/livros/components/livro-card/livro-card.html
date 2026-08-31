@@ -1,0 +1,34 @@
+<article class="card">
+  <div class="card-header">
+    <h2>{{ livro().titulo }}</h2>
+    <span class="status-badge status-{{ livro().status }}">
+      {{
+        livro().status === 'aberto'
+          ? 'Aberto'
+          : livro().status === 'em_andamento'
+            ? 'Em andamento'
+            : 'Concluído'
+      }}
+    </span>
+  </div>
+
+  <p><strong>Autor:</strong> {{ livro().autor }}</p>
+  <p><strong>Categoria:</strong> {{ livro().categoria }}</p>
+  <p><strong>Ano:</strong> {{ livro().ano }}</p>
+  <p>{{ livro().descricao }}</p>
+
+  <div class="card-acoes">
+    <label class="campo-status">
+      <span>Status</span>
+      <select [value]="livro().status" (change)="alterarStatus($event)">
+        <option value="aberto">Aberto</option>
+        <option value="em_andamento">Em andamento</option>
+        <option value="concluido">Concluído</option>
+      </select>
+    </label>
+
+    <button type="button" class="botao-excluir" (click)="remover.emit(livro().id)">Excluir</button>
+  </div>
+
+  <a [routerLink]="['/livros', livro().id]"> Ver detalhes </a>
+</article>
